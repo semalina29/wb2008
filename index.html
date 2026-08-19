@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Точки роста · Эфир 1 · Селлеры Wildberries</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --black:#0B0B0B; --white:#FFFFFF; --ink:#141414; --muted:#7C766E;
+  --line:#E9E4DC; --red:#E8001D; --red-deep:#B70017; --cream:#FBF8F3; --soft:#F4EFE8;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;}
+body{font-family:'Manrope',sans-serif;background:#111;color:var(--ink);overflow:hidden;
+  -webkit-font-smoothing:antialiased;}
+
+/* сцена 16:9 по центру */
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#111;}
+.deck{position:relative;background:var(--cream);overflow:hidden;box-shadow:0 0 80px rgba(0,0,0,.6);width:100vw;height:56.25vw;max-height:100vh;max-width:177.78vh;}
+
+.slide{position:absolute;inset:0;padding:6.2% 7%;display:none;flex-direction:column;justify-content:center;}
+.slide.active{display:flex;animation:fade .35s ease;}
+@keyframes fade{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+
+/* типографика - крупно под Zoom */
+.eyebrow{font-family:'Unbounded',sans-serif;font-size:1.5vh;font-weight:700;letter-spacing:.26em;
+  text-transform:uppercase;color:var(--red);margin-bottom:2.4vh;display:flex;align-items:center;gap:1vh;}
+.eyebrow::before{content:'';width:4vh;height:2px;background:var(--red);display:inline-block;}
+h1{font-family:'Unbounded',sans-serif;font-weight:900;font-size:6.4vh;line-height:1.02;letter-spacing:-.01em;color:var(--black);}
+h1 .r{color:var(--red);}
+h2{font-family:'Unbounded',sans-serif;font-weight:800;font-size:4.6vh;line-height:1.1;color:var(--black);margin-bottom:2.6vh;}
+h2 .r{color:var(--red);}
+.lead{font-size:2.9vh;line-height:1.5;color:var(--ink);max-width:80%;}
+.lead.big{font-size:3.4vh;}
+p.body{font-size:2.5vh;line-height:1.5;color:var(--ink);margin-bottom:1.6vh;max-width:88%;}
+.muted{color:var(--muted);}
+b{font-weight:800;}
+.red{color:var(--red);}
+
+ul.list{list-style:none;margin-top:1.5vh;}
+ul.list li{font-size:2.7vh;line-height:1.45;margin:1.5vh 0;padding-left:4vh;position:relative;}
+ul.list li::before{content:'';position:absolute;left:0;top:1.1vh;width:1.6vh;height:1.6vh;background:var(--red);border-radius:3px;}
+
+.tag{display:inline-block;font-family:'Unbounded',sans-serif;font-weight:700;font-size:1.5vh;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--red);background:var(--soft);padding:1vh 2vh;border-radius:2vh;margin-bottom:2.5vh;}
+
+/* числовые карточки */
+.cards{display:flex;gap:2.2vh;margin-top:1vh;flex-wrap:wrap;}
+.card{background:var(--white);border:1px solid var(--line);border-radius:2vh;padding:3vh 3.2vh;flex:1;min-width:22%;}
+.card .n{font-family:'Unbounded',sans-serif;font-weight:900;font-size:5vh;color:var(--red);line-height:1;}
+.card .l{font-size:2vh;color:var(--muted);margin-top:1.4vh;line-height:1.35;}
+
+/* разбор денег (шампунь) - строки */
+.calc{background:var(--white);border:1px solid var(--line);border-radius:2vh;padding:2.5vh 3vh;margin-top:1vh;max-width:74%;}
+.calc .row{display:flex;justify-content:space-between;align-items:baseline;padding:1.25vh 0;border-bottom:1px solid var(--line);font-size:2.5vh;}
+.calc .row:last-child{border-bottom:none;}
+.calc .row .v{font-family:'Unbounded',sans-serif;font-weight:700;}
+.calc .row.minus .v{color:var(--muted);}
+.calc .row.total{background:var(--soft);margin:1vh -3vh -2.5vh;padding:2vh 3vh;border-radius:0 0 2vh 2vh;}
+.calc .row.total .v{color:var(--red);font-size:3vh;}
+
+/* цитата/акцент на тёмном */
+.slide.dark{background:radial-gradient(120% 120% at 15% 0%,#1c1c1c,#0b0b0b 62%);}
+.slide.dark h1,.slide.dark h2{color:#fff;}
+.slide.dark .lead,.slide.dark p.body{color:rgba(255,255,255,.86);}
+.slide.dark ul.list li{color:rgba(255,255,255,.9);}
+.slide.dark .accent{color:#fff;font-weight:800;}
+
+/* слайд-обложка */
+.cover{background:var(--white);}
+.cover .hosts{margin-top:3.5vh;font-family:'Unbounded',sans-serif;font-weight:700;font-size:2.2vh;color:var(--ink);}
+.cover .hosts .x{color:var(--red);}
+.cover .meta{margin-top:1.5vh;font-size:2vh;color:var(--muted);}
+
+/* круговая диаграмма */
+.piewrap{display:flex;align-items:center;gap:6vh;margin-top:1vh;}
+.pie{width:44vh;height:44vh;flex:0 0 auto;}
+.pie .seg{opacity:.12;transition:opacity .5s ease;transform-origin:center;}
+.pie .seg.on{opacity:1;}
+.pie .lbl{font-family:'Unbounded',sans-serif;font-weight:700;font-size:2.1vh;fill:#fff;opacity:0;transition:opacity .5s;}
+.pie .lbl.on{opacity:1;}
+.pielist{flex:1;}
+.pielist .pi{font-size:2.5vh;line-height:1.4;margin:1.3vh 0;opacity:.3;transition:opacity .4s;display:flex;align-items:center;gap:1.5vh;}
+.pielist .pi.on{opacity:1;}
+.pielist .pi .dot{width:2vh;height:2vh;border-radius:50%;flex:0 0 auto;}
+.pielist .pi b{font-weight:800;}
+
+/* продающий слайд */
+.sell{background:radial-gradient(120% 120% at 80% 20%,#1c1c1c,#0b0b0b 60%);}
+.sell h2{color:#fff;}
+.sell .code{display:inline-block;font-family:'Unbounded',sans-serif;font-weight:800;font-size:3vh;color:#fff;
+  background:var(--red);padding:1.5vh 3vh;border-radius:1.5vh;margin:2vh 0;}
+.sell p.body{color:rgba(255,255,255,.9);}
+
+/* нижняя панель / прогресс / номер */
+.hud{position:absolute;bottom:2.4vh;left:7%;right:7%;display:flex;align-items:center;justify-content:space-between;
+  font-family:'Unbounded',sans-serif;font-size:1.4vh;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+.slide.dark .hud,.slide.sell .hud{color:rgba(255,255,255,.5);}
+.hud .brand span{color:var(--red);}
+.progress{position:absolute;bottom:0;left:0;height:5px;background:var(--red);transition:width .35s;z-index:5;}
+
+/* навигация */
+.nav{position:fixed;bottom:16px;right:20px;display:flex;gap:8px;z-index:20;}
+.nav button{font-family:'Unbounded',sans-serif;font-size:13px;font-weight:700;border:none;cursor:pointer;
+  background:rgba(255,255,255,.14);color:#fff;padding:10px 16px;border-radius:10px;transition:background .15s;}
+.nav button:hover{background:var(--red);}
+.counter{position:fixed;bottom:22px;left:20px;z-index:20;font-family:'Unbounded',sans-serif;font-size:13px;color:rgba(255,255,255,.6);}
+.hint{position:fixed;top:14px;right:18px;z-index:20;font-size:12px;color:rgba(255,255,255,.4);font-family:'Manrope';}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="deck" id="deck">
+    <div class="progress" id="progress"></div>
+
+    <!-- 1 обложка -->
+    <section class="slide cover active">
+      <div class="eyebrow">Марафон «Точки роста» · Эфир 1</div>
+      <h1>Как работать с селлерами<br><span class="r">Wildberries</span> в новых условиях</h1>
+      <div class="hosts">Светлана Кленина <span class="x">×</span> Александра Самородова</div>
+      <div class="meta">Для опытных: закупщики, продажники, маркетологи, SMM</div>
+    </section>
+
+    <!-- 2 не наживаемся -->
+    <section class="slide dark">
+      <div class="eyebrow">С чего начнём</div>
+      <h2>Мы здесь не для того,<br>чтобы <span class="r">нажиться на беде</span></h2>
+      <p class="lead">То, что случилось, - большая беда для тысяч людей. Но если мы будем охать и мотать сопли на кулак, клиенту легче не станет.</p>
+      <p class="lead" style="margin-top:2vh;"><b class="accent">Единственное, чем мы реально можем помочь клиенту, - дать ему результат, которого он ждёт.</b></p>
+    </section>
+
+    <!-- 3 факты -->
+    <section class="slide">
+      <div class="eyebrow">Что произошло · факты без паники</div>
+      <div class="cards">
+        <div class="card"><div class="n">~20</div><div class="l">складов поражено, крупные распределительные центры</div></div>
+        <div class="card"><div class="n">~20%</div><div class="l">складских площадей потеряно</div></div>
+        <div class="card"><div class="n">400 000+</div><div class="l">селлеров пострадали</div></div>
+        <div class="card"><div class="n">форс-мажор</div><div class="l">по оферте маркетплейс многим не должен ничего</div></div>
+      </div>
+      <p class="body muted" style="margin-top:3vh;">С начала августа - массовые задержки выплат. Деньги селлеров зависают в «ручной обработке».</p>
+    </section>
+
+    <!-- 4 ценность понимания -->
+    <section class="slide dark">
+      <h2>Зачем вам это знать</h2>
+      <p class="lead big">Когда вы понимаете, что происходит у клиента, - вы понимаете, <b class="accent">что ему нужно и что ему дать</b>, чтобы реально помочь.</p>
+      <p class="lead" style="margin-top:2.5vh;">Специалист, который видит ситуацию клиента и знает, чем её закрыть, всегда ценнее того, кто закупает рекламу вслепую.</p>
+    </section>
+
+    <!-- 5 три пути -->
+    <section class="slide">
+      <div class="eyebrow">Три пути селлеров</div>
+      <h2>Куда двигаются продавцы</h2>
+      <ul class="list">
+        <li><b>Закрываются</b> - мелкие, с маленькими бюджетами. Клиентов достаточно и без них.</li>
+        <li><b>Остаются на WB</b> - с долгами, кассовыми разрывами, маржой 3-5%. Им срочно нужны продажи.</li>
+        <li><b>Уходят на свои сайты и в соцсети</b> - регистрации на конструкторах выросли вдвое, бюджеты внутри WB упали на 60%+.</li>
+      </ul>
+    </section>
+
+    <!-- 6 касается всех -->
+    <section class="slide dark">
+      <div class="eyebrow">Кого это касается</div>
+      <h2>Это про <span class="r">всех</span> в зале</h2>
+      <p class="lead"><b class="accent">Закупщиков</b> - напрямую, селлеры это их клиенты.</p>
+      <p class="lead" style="margin-top:2vh;"><b class="accent">Продажников</b> - у большинства блогеров рекламодатели это те же селлеры WB. Меняется закупка - меняется и ваша работа.</p>
+    </section>
+
+    <!-- 7 вопрос в зал -->
+    <section class="slide">
+      <span class="tag">Вопрос в зал</span>
+      <h1>Какая у вас сейчас<br><span class="r">окупаемость</span> с рекламы<br>при работе с селлерами?</h1>
+      <p class="body muted" style="margin-top:3vh;">Пишите в чат честно - не «вроде норм», а конкретно.</p>
+    </section>
+
+    <!-- 8 диагностика -->
+    <section class="slide dark">
+      <div class="eyebrow">Ответьте себе честно</div>
+      <ul class="list">
+        <li>Назовите окупаемость вашего последнего проекта. <b>Цифрой.</b> Сколько вложил клиент и сколько вернул?</li>
+        <li>Знаете ли вы <b>LTV</b> этого клиента - сколько он принесёт за всё время работы?</li>
+      </ul>
+      <p class="lead" style="margin-top:3vh;">Если ответили цифрами - вы управляете результатом. Если нет - вы пока его не видите. Но этому легко научиться.</p>
+    </section>
+
+    <!-- 9 не страшно -->
+    <section class="slide">
+      <div class="eyebrow">Управлять цифрами - легко</div>
+      <h2>Ответственности не нужно бояться</h2>
+      <p class="body">Страшно - когда проект «чёрный ящик». Как только вы читаете цифры, проект становится <b>прозрачным и управляемым</b>. Вы управляете, а не гадаете.</p>
+      <p class="body">Все вакансии сейчас требуют метрики. Профессия углубилась - <b>без цифр рынку мы не нужны.</b> Хочешь или нет - придётся.</p>
+      <p class="body">Для учеников есть автоматизированная таблица: вводите показатели - она считает метрики сама. <b>Один раз погрузиться - потом щёлкать как орешки.</b></p>
+    </section>
+
+    <!-- 10 разбор шампуня -->
+    <section class="slide">
+      <div class="eyebrow">Живой разбор · куда уходят деньги селлера</div>
+      <div class="piewrap">
+        <div class="calc" style="min-width:52%;">
+          <div class="row"><span>Цена шампуня на карточке</span><span class="v">500 ₽</span></div>
+          <div class="row minus"><span>− себестоимость</span><span class="v">150 ₽</span></div>
+          <div class="row minus"><span>− комиссия WB и логистика</span><span class="v">180 ₽</span></div>
+          <div class="row minus"><span>− налоги, упаковка, хранение</span><span class="v">50 ₽</span></div>
+          <div class="row minus"><span>− реклама (привлечение 1 покупателя)</span><span class="v">100 ₽</span></div>
+          <div class="row total"><span>Осталось селлеру</span><span class="v">20 ₽ · 3-4%</span></div>
+        </div>
+        <div style="flex:1;">
+          <p class="body">Норма прибыли товарки - <b>8-15%</b>, идеал 20%. Здесь - 3-4%. Он в кассовом разрыве.</p>
+          <p class="body red"><b>Снизим привлечение со 100 до 40 ₽ через UGC - прибыль вырастет в 3 раза.</b> Ничего не меняя в товаре.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 отказы -->
+    <section class="slide dark">
+      <div class="eyebrow">Почему вам отказывают</div>
+      <p class="lead">К предпринимателю приходят двое:</p>
+      <ul class="list">
+        <li>«Я приведу тебе <b>хороший целевой трафик</b>»</li>
+        <li>«Я разработаю <b>комплекс мер</b>, и по цифрам это будет так-то: с учётом юнит-экономики - вот окупаемость, вот путь клиента»</li>
+      </ul>
+      <p class="lead" style="margin-top:2.5vh;">Кого выберет предприниматель? <b class="accent">Всегда второго.</b> Разница не в закупке - в языке денег.</p>
+    </section>
+
+    <!-- 12 связка под селлера -->
+    <section class="slide">
+      <div class="eyebrow">Рабочая связка под селлера</div>
+      <h2>Связка бьёт <span class="r">один инструмент</span></h2>
+      <p class="body">Косметика на маркетплейсе, бюджет ограничен. Вместо «всё в закупку» - связка: <b>10 микроблогеров-креаторов + UGC + бартер</b>, весь внешний трафик на карточку.</p>
+      <ul class="list">
+        <li>UGC даёт тысячи просмотров с ролика почти бесплатно - закупка столько не даст</li>
+        <li>Внешний трафик <b>поднимает карточку в поиске</b> - площадка сама начинает её продвигать</li>
+        <li>Остаётся контент, который работает дальше, и выросшая карточка</li>
+      </ul>
+      <p class="body red" style="margin-top:1.5vh;"><b>Это разница между «привёл трафик» и «сделал результат».</b></p>
+    </section>
+
+    <!-- 13 SMM vs маркетолог -->
+    <section class="slide dark">
+      <div class="eyebrow">Это стезя маркетолога, а не SMM</div>
+      <h2>Просмотры ≠ продажи</h2>
+      <p class="lead">Контент, который собирает просмотры, и контент, который делает продажи, - <b class="accent">два разных вида контента.</b></p>
+      <p class="lead" style="margin-top:2vh;">Первый развлекает. Второй ведёт к покупке через оффер, позиционирование, путь клиента. Это уже не SMM - это глубина маркетолога.</p>
+    </section>
+
+    <!-- 14 круговая диаграмма -->
+    <section class="slide" id="pieSlide">
+      <div class="eyebrow">Как собирается результат клиента</div>
+      <div class="piewrap">
+        <svg class="pie" id="pie" viewBox="0 0 100 100" aria-hidden="true"></svg>
+        <div class="pielist" id="pielist">
+          <div class="pi"><span class="dot" style="background:#E8001D"></span><span><b>Закупка рекламы</b> - один кусочек</span></div>
+          <div class="pi"><span class="dot" style="background:#C40019"></span><span><b>+ Продающий контент</b></span></div>
+          <div class="pi"><span class="dot" style="background:#A00015"></span><span><b>+ UGC-креаторы</b></span></div>
+          <div class="pi"><span class="dot" style="background:#1A1A1A"></span><span><b>+ Контекстная реклама</b></span></div>
+          <div class="pi"><span class="dot" style="background:#3A3A3A"></span><span><b>+ Воронки</b></span></div>
+          <div class="pi"><span class="dot" style="background:#5A5A5A"></span><span><b>+ Оффер и позиционирование</b> - круг заполнен</span></div>
+        </div>
+      </div>
+      <p class="body" style="margin-top:2vh;"><span class="red"><b>Стрелка / пробел</b></span> - добавляет по кусочку. Клиент выбирает вас, остаётся вдолгую, доволен.</p>
+    </section>
+
+    <!-- 15 деньги -->
+    <section class="slide">
+      <div class="eyebrow">Сколько это денег</div>
+      <h2>Расширение услуг = <span class="r">рост дохода</span></h2>
+      <div class="cards">
+        <div class="card"><div class="n">от 100к</div><div class="l">контент, в месяц</div></div>
+        <div class="card"><div class="n">200-300к</div><div class="l">контент-завод, в месяц</div></div>
+        <div class="card"><div class="n">без предела</div><div class="l">воронки</div></div>
+        <div class="card"><div class="n">от 200к</div><div class="l">комплексное ведение, на клиента</div></div>
+      </div>
+      <p class="body" style="margin-top:2.5vh;">У предпринимателя нет денег на команду. Ему нужен <b>один</b>, кто отвечает за результат в продажах. Это маркетолог.</p>
+    </section>
+
+    <!-- 16 селлеры не денутся + ФОМО -->
+    <section class="slide dark">
+      <div class="eyebrow">Селлеры никуда не денутся</div>
+      <h2>Вопрос - <span class="r">выберут ли вас</span></h2>
+      <p class="lead">Не WB - так Ozon, так свой сайт. Люди привыкли к маркетплейсам. Клиентов будет достаточно.</p>
+      <p class="lead" style="margin-top:2.5vh;"><b class="accent">Рынок поделился на два лагеря.</b> Кто умеет - забирает клиентов. Кто на одной закупке - тех обходят. Каждый день промедления - это ваши деньги, которые забирает другой.</p>
+    </section>
+
+    <!-- 17 главный вывод -->
+    <section class="slide">
+      <div class="eyebrow">Главный вывод</div>
+      <h2 style="font-size:5vh;line-height:1.12;">Сегодняшний набор инструментов даёт результат <span class="r">лучше</span>, чем закупка в 2021</h2>
+      <p class="lead" style="margin-top:2vh;">Не сложнее стало - больше возможностей. Мои ученики с 15 потока это умеют и делают.</p>
+      <p class="lead" style="margin-top:1.5vh;">Предприниматель никогда не выберет узкого спеца вместо того, кто даст комплекс. Вопрос - будете этим человеком вы или кто-то другой.</p>
+    </section>
+
+    <!-- 17b ключ -->
+    <section class="slide">
+      <div class="eyebrow">Ваш бонус за эфир</div>
+      <h2>Заберите <span class="r">первый ключ</span></h2>
+      <p class="body">Это разбор-схема: <b>кто сейчас теряет клиентов-селлеров, а кто их забирает себе.</b> По каким признакам клиент вот-вот уйдёт - и что предложить, чтобы остался.</p>
+      <p class="body">Это первая часть <b>карты роста вашего дохода.</b> Соберёте все шесть ключей за марафон - получите полную карту, как вырасти в чеке и не зависеть от одного инструмента.</p>
+      <div style="margin-top:2vh;background:var(--soft);border-radius:2vh;padding:2.5vh 3vh;max-width:82%;">
+        <p class="body" style="margin-bottom:1vh;"><b>Как забрать:</b></p>
+        <p class="body" style="margin-bottom:0;">После эфира выйдет пост со ссылкой на канал для опытных специалистов школы. В канале - пост с условием: напишите кодовое слово <b class="red">СЕЛЛЕР</b> моему помощнику, и ключ у вас.</p>
+      </div>
+    </section>
+
+    <!-- 18 продающий -->
+    <section class="slide sell">
+      <div class="eyebrow">Если хотите так же</div>
+      <h2>Этому можно <span class="r">научиться</span></h2>
+      <p class="body">4 месяца - это не повышение квалификации, а обучение с нуля, потому что этого вы не знаете. Цена растёт каждую неделю - есть счётчик, чем раньше зайдёте, тем выгоднее.</p>
+      <div class="code">Напишите помощнице: «я от Светы»</div>
+      <p class="body">Дополнительная скидка от актуальной цены. Расскажем про программу, стоимость, созвонимся и честно посоветуем - надо вам это или нет.</p>
+    </section>
+
+    <!-- 19 финал -->
+    <section class="slide dark">
+      <h1>Спасибо, что были<br><span class="r">с нами</span></h1>
+      <p class="lead" style="margin-top:3vh;">Следующий эфир - почему клиенты уходят после первого месяца и как удерживать их на полгода вперёд. Не пропустите.</p>
+    </section>
+
+    <div class="hud">
+      <div class="brand">Школа <span>Александры Самородовой</span></div>
+      <div>Точки роста · эфир 1</div>
+    </div>
+  </div>
+</div>
+
+<div class="counter"><span id="cur">1</span> / <span id="total">20</span></div>
+<div class="nav"><button onclick="go(-1)">←</button><button onclick="go(1)">→</button></div>
+<div class="hint">← → или пробел · F - весь экран</div>
+
+<script>
+const slides=[...document.querySelectorAll('.slide')];
+let i=0;
+const prog=document.getElementById('progress');
+const cur=document.getElementById('cur');
+document.getElementById('total').textContent=slides.length;
+
+function show(n){
+  slides[i].classList.remove('active');
+  i=Math.max(0,Math.min(slides.length-1,n));
+  slides[i].classList.add('active');
+  prog.style.width=((i+1)/slides.length*100)+'%';
+  cur.textContent=i+1;
+  if(slides[i].id==='pieSlide'){resetPie();}
+}
+function go(d){ // на слайде диаграммы шаги внутри
+  if(slides[i].id==='pieSlide' && d>0 && pieStep<6){stepPie();return;}
+  show(i+d);
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();go(1);}
+  if(e.key==='ArrowLeft')go(-1);
+  if(e.key==='f'||e.key==='F'){toggleFS();}
+});
+document.getElementById('deck').addEventListener('click',e=>{if(!e.target.closest('.nav'))go(1);});
+function toggleFS(){ if(!document.fullscreenElement){document.documentElement.requestFullscreen();}else{document.exitFullscreen();} }
+
+/* круговая диаграмма: 6 секторов, загораются по шагам */
+const PIE=document.getElementById('pie');
+const colors=['#E8001D','#C40019','#A00015','#1A1A1A','#3A3A3A','#5A5A5A'];
+const cx=50,cy=50,r=42;
+function arc(a0,a1){
+  const p0=[cx+r*Math.cos(a0),cy+r*Math.sin(a0)];
+  const p1=[cx+r*Math.cos(a1),cy+r*Math.sin(a1)];
+  const large=(a1-a0)>Math.PI?1:0;
+  return `M${cx},${cy} L${p0[0]},${p0[1]} A${r},${r} 0 ${large} 1 ${p1[0]},${p1[1]} Z`;
+}
+let pieStep=0;
+function buildPie(){
+  PIE.innerHTML='';
+  const seg=2*Math.PI/6;
+  for(let k=0;k<6;k++){
+    const a0=-Math.PI/2+seg*k, a1=a0+seg;
+    const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+    path.setAttribute('d',arc(a0,a1));
+    path.setAttribute('fill',colors[k]);
+    path.setAttribute('class','seg');
+    path.setAttribute('id','seg'+k);
+    PIE.appendChild(path);
+  }
+}
+function resetPie(){pieStep=0;buildPie();}
+function stepPie(){
+  if(pieStep<6){document.getElementById('seg'+pieStep).classList.add('on');
+    const items=document.querySelectorAll('#pielist .pi');
+    if(items[pieStep])items[pieStep].classList.add('on');
+    pieStep++;}
+}
+function sizeDeck(){
+  const d=document.getElementById('deck');
+  const W=window.innerWidth, H=window.innerHeight;
+  let w=W, hh=w*9/16;
+  if(hh>H){hh=H; w=hh*16/9;}
+  d.style.width=w+'px'; d.style.height=hh+'px';
+}
+window.addEventListener('resize',sizeDeck);
+sizeDeck();
+buildPie();
+show(0);
+</script>
+</body>
+</html>
